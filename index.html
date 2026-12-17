@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#15803D" />
+  <title>शेतकरी हिशोब व मजुरी व्यवस्थापन (PWA)</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icon-192.svg" />
+  <link rel="apple-touch-icon" href="./icon-192.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-main: #FFFDF7;
+      --bg-soft: #F0FDF4;
+      --card: #FFFFFF;
+      --ink: #0F172A;
+      --muted: #475569;
+      --line: #E2E8F0;
+      --green: #15803D;
+      --green-soft: #DCFCE7;
+      --blue: #1D4ED8;
+      --blue-soft: #DBEAFE;
+      --amber: #B45309;
+      --amber-soft: #FEF3C7;
+      --rose: #BE123C;
+      --rose-soft: #FFE4E6;
+      --purple: #6D28D9;
+      --purple-soft: #EDE9FE;
+      --shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -6px rgba(15, 23, 42, 0.04);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Noto Sans Devanagari', system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(circle at 10% 8%, rgba(34, 197, 94, 0.14), transparent 36%),
+        radial-gradient(circle at 90% 12%, rgba(250, 204, 21, 0.18), transparent 38%),
+        radial-gradient(circle at 50% 95%, rgba(59, 130, 246, 0.11), transparent 40%),
+        var(--bg-main);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.55;
+      padding-bottom: 48px;
+    }
+
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .anim-up { animation: fadeSlideUp 0.35s ease both; }
+    .float-slow { animation: floatSoft 3.6s ease-in-out infinite; }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(125deg, #16A34A 0%, #0D9488 55%, #0284C7 100%);
+      color: #FFFFFF;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero h1 { font-size: clamp(1.35rem, 2.7vw, 2rem); font-weight: 800; }
+    .hero p { font-size: 0.95rem; opacity: 0.96; margin-top: 4px; }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn:hover { box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12); }
+
+    .btn-white { background: #FFFFFF; color: #0F172A; }
+    .btn-green { background: var(--green); color: #FFFFFF; }
+    .btn-blue { background: var(--blue); color: #FFFFFF; }
+    .btn-amber { background: var(--amber); color: #FFFFFF; }
+    .btn-rose { background: var(--rose); color: #FFFFFF; }
+    .btn-purple { background: var(--purple); color: #FFFFFF; }
+    .btn-ghost { background: #F1F5F9; color: #0F172A; border: 1px solid var(--line); }
+    .btn-sm { padding: 7px 12px; font-size: 0.85rem; border-radius: 11px; }
+
+    /* Install Banner */
+    .install-strip {
+      background: linear-gradient(90deg, #FEF9C3, #DCFCE7);
+      border: 2px solid #86EFAC;
+      border-radius: 18px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      background: #FFFFFF;
+      color: #334155;
+      border: 2px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 10px 15px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #16A34A, #15803D);
+      color: #FFFFFF;
+      border-color: #15803D;
+      box-shadow: 0 8px 18px rgba(21, 128, 61, 0.25);
+    }
+
+    /* Cards & Stats */
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      border-radius: 18px;
+      padding: 16px;
+      border: 2px solid transparent;
+      box-shadow: var(--shadow);
+    }
+
+    .stat-green { background: #F0FDF4; border-color: #86EFAC; }
+    .stat-blue { background: #EFF6FF; border-color: #93C5FD; }
+    .stat-amber { background: #FFFBEB; border-color: #FCD34D; }
+    .stat-purple { background: #F5F3FF; border-color: #C4B5FD; }
+
+    .stat-label { font-size: 0.9rem; font-weight: 700; color: var(--muted); }
+    .stat-val { font-size: 1.65rem; font-weight: 800; margin-top: 4px; }
+
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: #1E293B;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 2px solid #CBD5E1;
+      font-family: inherit;
+      font-size: 0.95rem;
+      background: #FFFFFF;
+      color: var(--ink);
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #16A34A;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
+    }
+
+    .input-mic-wrap {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .mic-btn {
+      background: linear-gradient(135deg, #F59E0B, #EA580C);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 12px;
+      min-width: 46px;
+      height: 42px;
+      font-size: 1.15rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+    }
+
+    .mic-btn.listening {
+      background: #DC2626;
+      animation: pulseMic 1s infinite;
+    }
+
+    @keyframes pulseMic {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+
+    /* Tables & Lists */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #E2E8F0;
+      text-align: left;
+      vertical-align: middle;
+    }
+    th { background: #F8FAFC; font-weight: 800; color: #1E293B; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+    .badge-green { background: var(--green-soft); color: var(--green); }
+    .badge-rose { background: var(--rose-soft); color: var(--rose); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-blue { background: var(--blue-soft); color: var(--blue); }
+    .badge-purple { background: var(--purple-soft); color: var(--purple); }
+
+    .empty-box {
+      text-align: center;
+      padding: 28px 16px;
+      background: #F8FAFC;
+      border: 2px dashed #CBD5E1;
+      border-radius: 16px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .baba-mode .secondary-detail { display: none; }
+    .baba-mode .btn { padding: 13px 18px; font-size: 1.05rem; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      z-index: 999;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .toast.show { opacity: 1; }
+
+    @media (max-width: 700px) {
+      .hero { grid-template-columns: 1fr; }
+      .hero-actions { justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="appRoot">
+    <!-- Hero -->
+    <header class="hero anim-up">
+      <div>
+        <h1>🌾 शेतकरी हिशोब व मजुरी व्यवस्थापन</h1>
+        <p>तुमच्या फोनमध्ये कायम सेव्ह राहणारा • ॲपसारखा इन्स्टॉल होणारा • मराठी आवाज व पूर्ण एडिट सुविधा</p>
+      </div>
+      <div class="hero-actions">
+        <button class="btn btn-white" id="installAppBtn" style="display:none;">📲 ॲप इन्स्टॉल करा</button>
+        <button class="btn btn-amber" id="babaModeBtn">👴 बाबा सोपा मोड</button>
+        <button class="btn btn-purple" id="exportJsonBtn">💾 बॅकअप (JSON)</button>
+        <button class="btn btn-white" id="importJsonTrigger">📂 बॅकअप लोड करा</button>
+        <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" />
+      </div>
+    </header>
+
+    <!-- Play-Store-like PWA Install Guide Strip -->
+    <div class="install-strip anim-up">
+      <div>
+        <strong>📱 प्ले स्टोअर सारखे ॲप बनवा व डेटा सुरक्षित ठेवा:</strong>
+        <span class="secondary-detail">
+          हा डेटा तुमच्याच मोबाईल/कॉम्प्युटरच्या ब्राउझरमध्ये (<code>localStorage</code>) सेव्ह राहतो. Chrome मध्ये <b>⋮ (तीन टिंब) → Add to Home screen / Install app</b> दाबून होम स्क्रीनवर ॲपचा आयकॉन ठेवा!
+        </span>
+      </div>
+      <button class="btn btn-green btn-sm" onclick="switchTab('settings')">⚙️ शेती नावे व बॅकअप</button>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" aria-label="मुख्य विभाग">
+      <button class="tab-btn active" data-tab="dashboard">📊 मुख्य हिशोब</button>
+      <button class="tab-btn" data-tab="attendance">📝 हजेरी व मजुरी</button>
+      <button class="tab-btn" data-tab="workers">👷 मजूर व सालदार खाते</button>
+      <button class="tab-btn" data-tab="crops">🌽 पीक विक्री व खर्च</button>
+      <button class="tab-btn" data-tab="settings">⚙️ सेटिंग्ज व बॅकअप</button>
+    </nav>
+
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-dashboard" class="tab-panel anim-up">
+      <div class="grid-4">
+        <div class="stat-card stat-green">
+          <div class="stat-label">एकूण पीक विक्री (उत्पन्न)</div>
+          <div class="stat-val" id="dashIncome">₹ ०</div>
+        </div>
+        <div class="stat-card stat-amber">
+          <div class="stat-label">एकूण मजुरी व सालदार देणे</div>
+          <div class="stat-val" id="dashWages">₹ ०</div>
+        </div>
+        <div class="stat-card stat-blue">
+          <div class="stat-label">एकूण शेती खर्च (इतर)</div>
+          <div class="stat-val" id="dashExpense">₹ ०</div>
+        </div>
+        <div class="stat-card stat-purple">
+          <div class="stat-label">निव्वळ शिल्लक (उत्पन्न − खर्च)</div>
+          <div class="stat-val" id="dashNet">₹ ०</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">🌱 तुमच्या तिन्ही शेतांचा सद्यस्थिती अहवाल</div>
+        <div id="dashFarmsList" class="grid-2" style="margin-bottom:0;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ATTENDANCE & DAILY WAGES -->
+    <section id="tab-attendance" class="tab-panel" style="display:none;">
+      <div class="card">
+        <div class="section-title">🗓️ तारीख निवडा व हजेरी भरा</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px;">
+          <button class="btn btn-ghost btn-sm" id="btnYesterday">काल</button>
+          <button class="btn btn-green btn-sm" id="btnToday">आज</button>
+          <button class="btn btn-ghost btn-sm" id="btnDayAfter">परवा</button>
+          <input type="date" id="attDate" style="max-width:190px;" />
+        </div>
+        <p class="secondary-detail" style="color:var(--muted); font-size:0.9rem;">
+          सुरुवातीला कोणतीही आधीची नोंद नाही. आधी <b>मजूर व सालदार खाते</b> मध्ये तुमचे मजूर/सालदार जोडा, मग येथे दररोज हजेरी व काम नोंदवा.
+        </p>
+      </div>
+
+      <div class="card">
+        <div class="section-title">📋 निवडलेल्या दिवसाची हजेरी (<span id="attDateLabel"></span>)</div>
+        <div id="attendanceList"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: WORKERS & SALDAR -->
+    <section id="tab-workers" class="tab-panel" style="display:none;">
+      <div class="card">
+        <div class="section-title">➕ नवीन मजूर किंवा सालदार जोडा</div>
+        <form id="addWorkerForm" class="form-grid">
+          <div>
+            <label for="workerName">नाव (टाइप करा किंवा माइक दाबून बोला)</label>
+            <div class="input-mic-wrap">
+              <input type="text" id="workerName" placeholder="उदा. रमेश, शैलेश" required />
+              <button type="button" class="mic-btn" id="micWorkerName" title="मराठीत नाव बोला">🎤</button>
+            </div>
+          </div>
+          <div>
+            <label for="workerRole">प्रकार</label>
+            <select id="workerRole">
+              <option value="मजूर">मजूर</option>
+              <option value="सालदार">सालदार (वार्षिक पगार)</option>
+            </select>
+          </div>
+          <div>
+            <label for="workerRate">दर (₹) — रोजंदारी किंवा वार्षिक पगार</label>
+            <input type="number" id="workerRate" min="0" step="1" placeholder="उदा. 300 किंवा 110000" required />
+          </div>
+          <div>
+            <label for="workerPrevDue">मागील बाकी (₹)</label>
+            <input type="number" id="workerPrevDue" min="0" step="1" value="0" />
+          </div>
+          <div>
+            <button type="submit" class="btn btn-green" style="width:100%;">✅ जोडा</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="section-title">👥 मजूर व सालदार यादी आणि पेमेंट / उधार हिशोब</div>
+        <div id="workersList"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">💸 उचल / उधार किंवा दिलेले पेमेंट नोंदवा</div>
+        <form id="ledgerForm" class="form-grid">
+          <div>
+            <label for="ledgerWorker">मजूर / सालदार निवडा</label>
+            <select id="ledgerWorker" required></select>
+          </div>
+          <div>
+            <label for="ledgerType">नोंदीचा प्रकार</label>
+            <select id="ledgerType">
+              <option value="advance">उचल / उधार नेले (बाकी वाढेल)</option>
+              <option value="payment">पेमेंट दिले (बाकी कमी होईल)</option>
+            </select>
+          </div>
+          <div>
+            <label for="ledgerAmount">रक्कम (₹)</label>
+            <input type="number" id="ledgerAmount" min="1" step="1" required />
+          </div>
+          <div>
+            <label for="ledgerDate">तारीख</label>
+            <input type="date" id="ledgerDate" required />
+          </div>
+          <div>
+            <label for="ledgerReason">कारण / तपशील (बोलूनही सांगता येईल)</label>
+            <div class="input-mic-wrap">
+              <input type="text" id="ledgerReason" placeholder="उदा. दवाखाना, घरखर्च, हप्ता" />
+              <button type="button" class="mic-btn" id="micLedgerReason" title="मराठीत कारण बोला">🎤</button>
+            </div>
+          </div>
+          <div>
+            <button type="submit" class="btn btn-blue" style="width:100%;">💾 नोंद सेव्ह करा</button>
+          </div>
+        </form>
+        <div style="margin-top:16px;" id="ledgerHistoryBox"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: CROPS & EXPENSES -->
+    <section id="tab-crops" class="tab-panel" style="display:none;">
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-title">🌾 पीक विक्री नोंदवा (मक्का, कांदे, ज्वारी, बाजरी, कापूस)</div>
+          <form id="cropSaleForm" class="form-grid">
+            <div>
+              <label for="cropName">पीक</label>
+              <select id="cropName">
+                <option value="मक्का">मक्का</option>
+                <option value="कांदे">कांदे</option>
+                <option value="ज्वारी">ज्वारी</option>
+                <option value="बाजरी">बाजरी</option>
+                <option value="कापूस">कापूस</option>
+                <option value="इतर पीक">इतर पीक</option>
+              </select>
+            </div>
+            <div>
+              <label for="cropFarm">कोणते शेत?</label>
+              <select id="cropFarm"></select>
+            </div>
+            <div>
+              <label for="cropQty">प्रमाण (क्विंटल / गोणी / नग)</label>
+              <input type="number" id="cropQty" min="0" step="0.01" placeholder="उदा. 15" required />
+            </div>
+            <div>
+              <label for="cropAmount">मिळालेली रक्कम (₹)</label>
+              <input type="number" id="cropAmount" min="0" step="1" placeholder="उदा. 32000" required />
+            </div>
+            <div>
+              <label for="cropDate">तारीख</label>
+              <input type="date" id="cropDate" required />
+            </div>
+            <div>
+              <label for="cropNote">व्यापारी / पट्टी टीप</label>
+              <input type="text" id="cropNote" placeholder="उदा. बाजार समिती, हमाली वजा" />
+            </div>
+            <div style="grid-column: 1 / -1;">
+              <button type="submit" class="btn btn-green" style="width:100%;">✅ पीक विक्री जोडा</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="section-title">🧾 इतर शेती खर्च नोंदवा (खते, बियाणे, फवारणी, ट्रॅक्टर)</div>
+          <form id="expenseForm" class="form-grid">
+            <div>
+              <label for="expFarm">कोणते शेत?</label>
+              <select id="expFarm"></select>
+            </div>
+            <div>
+              <label for="expTitle">खर्चाचे नाव (बोलूनही सांगता येईल)</label>
+              <div class="input-mic-wrap">
+                <input type="text" id="expTitle" placeholder="उदा. खत, बियाणे, नांगरणी" required />
+                <button type="button" class="mic-btn" id="micExpTitle" title="मराठीत खर्चाचे नाव बोला">🎤</button>
+              </div>
+            </div>
+            <div>
+              <label for="expAmount">रक्कम (₹)</label>
+              <input type="number" id="expAmount" min="0" step="1" required />
+            </div>
+            <div>
+              <label for="expDate">तारीख</label>
+              <input type="date" id="expDate" required />
+            </div>
+            <div style="grid-column: 1 / -1;">
+              <button type="submit" class="btn btn-amber" style="width:100%;">✅ खर्च जोडा</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">📦 पीक विक्री नोंदी</div>
+        <div id="cropSalesTable"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">📉 इतर शेती खर्च नोंदी</div>
+        <div id="expensesTable"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: SETTINGS & BACKUP -->
+    <section id="tab-settings" class="tab-panel" style="display:none;">
+      <div class="card">
+        <div class="section-title">🏡 तुमच्या तिन्ही शेतांची नावे बदला</div>
+        <div class="form-grid">
+          <div>
+            <label for="farmName0">शेत १ चे नाव</label>
+            <input type="text" id="farmName0" />
+          </div>
+          <div>
+            <label for="farmName1">शेत २ चे नाव</label>
+            <input type="text" id="farmName1" />
+          </div>
+          <div>
+            <label for="farmName2">शेत ३ चे नाव</label>
+            <input type="text" id="farmName2" />
+          </div>
+          <div>
+            <button type="button" class="btn btn-green" id="saveFarmsBtn" style="width:100%;">💾 नावे सेव्ह करा</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">🛡️ डेटा सुरक्षा, बॅकअप व रीसेट</div>
+        <p style="margin-bottom:12px; color:var(--muted);">
+          तुमचा सर्व हिशोब या फोनच्या ब्राउझरमध्ये सुरक्षित राहतो. नवीन फोनवर डेटा न्यायचा असल्यास <b>बॅकअप (JSON)</b> डाउनलोड करून दुसऱ्या फोनवर <b>बॅकअप लोड करा</b> वापरा.
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:10px;">
+          <button type="button" class="btn btn-purple" id="exportJsonBtn2">💾 बॅकअप फाइल (JSON) घ्या</button>
+          <button type="button" class="btn btn-blue" id="importJsonTrigger2">📂 बॅकअप फाइल लोड करा</button>
+          <button type="button" class="btn btn-ghost" onclick="window.print()">🖨️ प्रिंट / PDF काढणे</button>
+          <button type="button" class="btn btn-rose" id="resetAllBtn">🗑️ सर्व डेटा पुसून कोरे करा</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'SHETKARI_HISHOB_PWA_DATA_V1';
+
+    function todayISO() {
+      const d = new Date();
+      const off = d.getTimezoneOffset();
+      const local = new Date(d.getTime() - off * 60000);
+      return local.toISOString().slice(0, 10);
+    }
+
+    function shiftISO(baseISO, days) {
+      const [y, m, d] = baseISO.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + days);
+      const off = dt.getTimezoneOffset();
+      const local = new Date(dt.getTime() - off * 60000);
+      return local.toISOString().slice(0, 10);
+    }
+
+    function formatINR(n) {
+      const num = Number(n || 0);
+      return '₹ ' + num.toLocaleString('mr-IN');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    // Blank / empty initial state as requested by the user
+    function blankState() {
+      return {
+        farms: ['शेत १', 'शेत २', 'शेत ३'],
+        workers: [],
+        attendance: {},
+        ledger: [],
+        cropSales: [],
+        expenses: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return blankState();
+        const parsed = JSON.parse(raw);
+        return {
+          farms: Array.isArray(parsed.farms) && parsed.farms.length === 3 ? parsed.farms : ['शेत १', 'शेत २', 'शेत ३'],
+          workers: Array.isArray(parsed.workers) ? parsed.workers : [],
+          attendance: parsed.attendance && typeof parsed.attendance === 'object' ? parsed.attendance : {},
+          ledger: Array.isArray(parsed.ledger) ? parsed.ledger : [],
+          cropSales: Array.isArray(parsed.cropSales) ? parsed.cropSales : [],
+          expenses: Array.isArray(parsed.expenses) ? parsed.expenses : []
+        };
+      } catch (e) {
+        return blankState();
+      }
+    }
+
+    let state = loadState();
+    let currentAttDate = todayISO();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+    }
+
+    // Marathi Speech Recognition helper
+    function attachMarathiMic(btnId, targetInputId, mode = 'text') {
+      const btn = document.getElementById(btnId);
+      const input = document.getElementById(targetInputId);
+      if (!btn || !input) return;
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        btn.addEventListener('click', () => {
+          showToast('या ब्राउझरमध्ये माइक उपलब्ध नाही. तुम्ही टाइप करू शकता.');
+        });
+        return;
+      }
+
+      btn.addEventListener('click', () => {
+        const rec = new SpeechRec();
+        rec.lang = 'mr-IN';
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+
+        btn.classList.add('listening');
+        showToast('🎤 बोला... मराठीत ऐकत आहे');
+
+        rec.onresult = (ev) => {
+          let spoken = (ev.results[0][0].transcript || '').trim();
+          if (mode === 'name') {
+            spoken = spoken.replace(/^(ॲड|ऐड|जोड|नाव)\s+/i, '').replace(/\s+(ॲड|ऐड|जोड)$/i, '').trim();
+          }
+          if (spoken) {
+            input.value = spoken;
+            showToast('ऐकले: ' + spoken);
+          }
+        };
+
+        rec.onerror = () => {
+          showToast('माइक ऐकू शकला नाही. पुन्हा प्रयत्न करा.');
+        };
+
+        rec.onend = () => {
+          btn.classList.remove('listening');
+        };
+
+        rec.start();
+      });
+    }
+
+    // Tabs
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tabName);
+      });
+      document.querySelectorAll('.tab-panel').forEach(p => {
+        p.style.display = p.id === 'tab-' + tabName ? 'block' : 'none';
+      });
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    // Baba Easy Mode toggle
+    document.getElementById('babaModeBtn').addEventListener('click', () => {
+      document.getElementById('appRoot').classList.toggle('baba-mode');
+      const isBaba = document.getElementById('appRoot').classList.contains('baba-mode');
+      showToast(isBaba ? '👴 बाबा सोपा मोड सुरू' : 'पूर्ण तपशील मोड सुरू');
+    });
+
+    // PWA Install prompt
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const installBtn = document.getElementById('installAppBtn');
+      if (installBtn) installBtn.style.display = 'inline-flex';
+    });
+
+    document.getElementById('installAppBtn').addEventListener('click', async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      document.getElementById('installAppBtn').style.display = 'none';
+    });
+
+    // Date shortcuts for attendance
+    const attDateInput = document.getElementById('attDate');
+    attDateInput.value = currentAttDate;
+    attDateInput.addEventListener('change', () => {
+      if (attDateInput.value) {
+        currentAttDate = attDateInput.value;
+        renderAttendance();
+      }
+    });
+
+    document.getElementById('btnYesterday').addEventListener('click', () => {
+      currentAttDate = shiftISO(todayISO(), -1);
+      attDateInput.value = currentAttDate;
+      renderAttendance();
+    });
+    document.getElementById('btnToday').addEventListener('click', () => {
+      currentAttDate = todayISO();
+      attDateInput.value = currentAttDate;
+      renderAttendance();
+    });
+    document.getElementById('btnDayAfter').addEventListener('click', () => {
+      currentAttDate = shiftISO(todayISO(), 2);
+      attDateInput.value = currentAttDate;
+      renderAttendance();
+    });
+
+    // Add worker
+    document.getElementById('addWorkerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('workerName').value.trim();
+      const role = document.getElementById('workerRole').value;
+      const rate = Number(document.getElementById('workerRate').value || 0);
+      const prevDue = Number(document.getElementById('workerPrevDue').value || 0);
+      if (!name) return;
+
+      state.workers.push({
+        id: 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name,
+        role,
+        rate,
+        prevDue
+      });
+
+      document.getElementById('workerName').value = '';
+      document.getElementById('workerRate').value = '';
+      document.getElementById('workerPrevDue').value = '0';
+      saveState();
+      showToast(name + ' जोडले गेले');
+    });
+
+    // Compute worker summary
+    function getWorkerSummary(worker) {
+      let earned = Number(worker.prevDue || 0);
+      let presentDays = 0;
+
+      Object.keys(state.attendance).forEach(dateKey => {
+        const rec = state.attendance[dateKey] && state.attendance[dateKey][worker.id];
+        if (!rec) return;
+        if (rec.status === 'present') {
+          presentDays += 1;
+          earned += Number(rec.amount || 0);
+        } else if (rec.status === 'half') {
+          presentDays += 0.5;
+          earned += Number(rec.amount || 0);
+        } else if (rec.status === 'task') {
+          presentDays += 1;
+          earned += Number(rec.amount || 0);
+        }
+      });
+
+      let advanceTaken = 0;
+      let paidOut = 0;
+      state.ledger.filter(l => l.workerId === worker.id).forEach(item => {
+        if (item.type === 'advance') advanceTaken += Number(item.amount || 0);
+        if (item.type === 'payment') paidOut += Number(item.amount || 0);
+      });
+
+      // Balance due = earned + advanceTaken - paidOut
+      const balanceDue = Math.max(0, earned + advanceTaken - paidOut);
+      return { earned, presentDays, advanceTaken, paidOut, balanceDue };
+    }
+
+    function setAttendanceRecord(dateKey, workerId, patch) {
+      if (!state.attendance[dateKey]) state.attendance[dateKey] = {};
+      const worker = state.workers.find(w => w.id === workerId);
+      const defaultDaily = worker && worker.role === 'सालदार'
+        ? Math.round((Number(worker.rate || 0)) / 365)
+        : Number((worker && worker.rate) || 0);
+
+      const prev = state.attendance[dateKey][workerId] || {
+        status: 'absent',
+        amount: 0,
+        workNote: '',
+        farmIndex: 0
+      };
+
+      const nextStatus = patch.status !== undefined ? patch.status : prev.status;
+      let nextAmount = patch.amount !== undefined ? Number(patch.amount) : prev.amount;
+
+      if (patch.status !== undefined && patch.amount === undefined) {
+        if (nextStatus === 'absent') nextAmount = 0;
+        else if (nextStatus === 'half') nextAmount = Math.round(defaultDaily / 2);
+        else nextAmount = defaultDaily;
+      }
+
+      state.attendance[dateKey][workerId] = {
+        status: nextStatus,
+        amount: nextAmount,
+        workNote: patch.workNote !== undefined ? patch.workNote : prev.workNote,
+        farmIndex: patch.farmIndex !== undefined ? Number(patch.farmIndex) : prev.farmIndex
+      };
+
+      saveState();
+    }
+
+    function renderAttendance() {
+      document.getElementById('attDateLabel').textContent = currentAttDate;
+      const box = document.getElementById('attendanceList');
+
+      if (state.workers.length === 0) {
+        box.innerHTML = `<div class="empty-box">अजून कोणताही मजूर किंवा सालदार जोडलेला नाही. <b>मजूर व सालदार खाते</b> टॅबमध्ये जाऊन पहिले नाव जोडा.</div>`;
+        return;
+      }
+
+      const rows = state.workers.map(w => {
+        const rec = (state.attendance[currentAttDate] && state.attendance[currentAttDate][w.id]) || {
+          status: 'absent',
+          amount: 0,
+          workNote: '',
+          farmIndex: 0
+        };
+
+        const farmOpts = state.farms.map((fname, idx) =>
+          `<option value="${idx}" ${Number(rec.farmIndex) === idx ? 'selected' : ''}>${fname}</option>`
+        ).join('');
+
+        const badgeClass = rec.status === 'present' || rec.status === 'task'
+          ? 'badge-green'
+          : rec.status === 'half' ? 'badge-amber' : 'badge-rose';
+
+        const statusLabel = rec.status === 'present'
+          ? 'हजर'
+          : rec.status === 'half' ? 'अर्धा दिवस' : rec.status === 'task' ? 'कामाप्रमाणे' : 'गैरहजर';
+
+        return `
+          <tr>
+            <td>
+              <strong>${escapeHtml(w.name)}</strong><br/>
+              <span class="badge badge-blue">${escapeHtml(w.role)}</span>
+              <span class="badge ${badgeClass}">${statusLabel}</span>
+            </td>
+            <td>
+              <select onchange="setAttendanceRecord('${currentAttDate}', '${w.id}', { status: this.value })">
+                <option value="absent" ${rec.status === 'absent' ? 'selected' : ''}>गैरहजर (₹ 0)</option>
+                <option value="present" ${rec.status === 'present' ? 'selected' : ''}>हजर</option>
+                <option value="half" ${rec.status === 'half' ? 'selected' : ''}>अर्धा दिवस</option>
+                <option value="task" ${rec.status === 'task' ? 'selected' : ''}>कामाप्रमाणे</option>
+              </select>
+            </td>
+            <td>
+              <select onchange="setAttendanceRecord('${currentAttDate}', '${w.id}', { farmIndex: Number(this.value) })">
+                ${farmOpts}
+              </select>
+            </td>
+            <td>
+              <input type="text" value="${escapeAttr(rec.workNote)}" placeholder="काय काम केले?"
+                onchange="setAttendanceRecord('${currentAttDate}', '${w.id}', { workNote: this.value })" />
+            </td>
+            <td>
+              <input type="number" min="0" step="1" value="${Number(rec.amount || 0)}" style="width:110px;"
+                onchange="setAttendanceRecord('${currentAttDate}', '${w.id}', { amount: Number(this.value || 0) })" />
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      box.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>नाव व स्थिती</th>
+                <th>हजेरी</th>
+                <th>शेत</th>
+                <th>कामाचा तपशील</th>
+                <th>आजची रक्कम (₹)</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderWorkers() {
+      const box = document.getElementById('workersList');
+      const selectEl = document.getElementById('ledgerWorker');
+
+      selectEl.innerHTML = state.workers.length === 0
+        ? `<option value="">-- आधी मजूर/सालदार जोडा --</option>`
+        : state.workers.map(w => `<option value="${w.id}">${escapeHtml(w.name)} (${escapeHtml(w.role)})</option>`).join('');
+
+      if (state.workers.length === 0) {
+        box.innerHTML = `<div class="empty-box">कोणताही मजूर किंवा सालदार जोडलेला नाही. वरच्या फॉर्ममधून नाव जोडा.</div>`;
+        return;
+      }
+
+      const html = state.workers.map(w => {
+        const s = getWorkerSummary(w);
+        const isCompleted = s.balanceDue === 0 && (s.earned > 0 || s.paidOut > 0);
+        return `
+          <div class="card" style="background:#FAFAF9; margin-bottom:12px;">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:10px; align-items:center;">
+              <div>
+                <strong style="font-size:1.1rem;">${escapeHtml(w.name)}</strong>
+                <span class="badge badge-blue">${escapeHtml(w.role)}</span>
+                ${isCompleted ? `<span class="badge badge-green">✅ पेमेंट कम्प्लीटेड</span>` : `<span class="badge badge-amber">बाकी: ${formatINR(s.balanceDue)}</span>`}
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                <button type="button" class="btn btn-sm btn-ghost" onclick="editWorker('${w.id}')">✏️ नाव/दर एडिट</button>
+                <button type="button" class="btn btn-sm btn-green" onclick="markPaymentCompleted('${w.id}', ${s.balanceDue})">✔️ पूर्ण पेमेंट द्या</button>
+                <button type="button" class="btn btn-sm btn-rose" onclick="deleteWorker('${w.id}')">🗑️ हटवा</button>
+              </div>
+            </div>
+            <div class="grid-4" style="margin-top:12px; margin-bottom:0;">
+              <div><small>दर सेटिंग</small><br/><strong>${formatINR(w.rate)}</strong></div>
+              <div><small>एकूण कामाचे दिवस</small><br/><strong>${s.presentDays}</strong></div>
+              <div><small>उचल / उधार</small><br/><strong>${formatINR(s.advanceTaken)}</strong></div>
+              <div><small>दिलेले पेमेंट / बाकी</small><br/><strong>${formatINR(s.paidOut)} / ${formatINR(s.balanceDue)}</strong></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      box.innerHTML = html;
+    }
+
+    function editWorker(workerId) {
+      const w = state.workers.find(x => x.id === workerId);
+      if (!w) return;
+      const newName = prompt('नवीन नाव लिहा:', w.name);
+      if (!newName || !newName.trim()) return;
+      const newRate = prompt('नवीन दर (₹) लिहा:', String(w.rate));
+      if (newRate === null) return;
+      w.name = newName.trim();
+      w.rate = Math.max(0, Number(newRate || 0));
+      saveState();
+      showToast('मजूर माहिती अद्ययावत झाली');
+    }
+
+    function markPaymentCompleted(workerId, dueAmount) {
+      if (dueAmount <= 0) {
+        showToast('यांचे पेमेंट आधीच पूर्ण आहे');
+        return;
+      }
+      state.ledger.push({
+        id: 'l_' + Date.now(),
+        workerId,
+        type: 'payment',
+        amount: dueAmount,
+        date: todayISO(),
+        reason: 'पूर्ण पेमेंट कम्प्लीटेड'
+      });
+      saveState();
+      showToast('पेमेंट कम्प्लीटेड नोंदवले गेले');
+    }
+
+    function deleteWorker(workerId) {
+      if (!confirm('हा मजूर/सालदार हटवायचा का?')) return;
+      state.workers = state.workers.filter(w => w.id !== workerId);
+      state.ledger = state.ledger.filter(l => l.workerId !== workerId);
+      Object.keys(state.attendance).forEach(d => {
+        delete state.attendance[d][workerId];
+      });
+      saveState();
+      showToast('नोंद हटवली');
+    }
+
+    // Ledger submit
+    document.getElementById('ledgerDate').value = todayISO();
+    document.getElementById('ledgerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const workerId = document.getElementById('ledgerWorker').value;
+      if (!workerId) {
+        showToast('आधी मजूर/सालदार निवडा');
+        return;
+      }
+      const type = document.getElementById('ledgerType').value;
+      const amount = Number(document.getElementById('ledgerAmount').value || 0);
+      const date = document.getElementById('ledgerDate').value || todayISO();
+      const reason = document.getElementById('ledgerReason').value.trim();
+
+      state.ledger.push({
+        id: 'l_' + Date.now(),
+        workerId,
+        type,
+        amount,
+        date,
+        reason
+      });
+
+      document.getElementById('ledgerAmount').value = '';
+      document.getElementById('ledgerReason').value = '';
+      saveState();
+      showToast('नोंद सेव्ह झाली');
+    });
+
+    function deleteLedger(id) {
+      state.ledger = state.ledger.filter(x => x.id !== id);
+      saveState();
+      showToast('नोंद हटवली');
+    }
+
+    function renderLedger() {
+      const box = document.getElementById('ledgerHistoryBox');
+      if (state.ledger.length === 0) {
+        box.innerHTML = `<div class="empty-box">उचल / उधार किंवा पेमेंटची कोणतीही नोंद नाही.</div>`;
+        return;
+      }
+
+      const rows = [...state.ledger].reverse().map(item => {
+        const w = state.workers.find(x => x.id === item.workerId);
+        const wName = w ? w.name : 'हटवलेला मजूर';
+        const isAdv = item.type === 'advance';
+        return `
+          <tr>
+            <td>${escapeHtml(item.date)}</td>
+            <td><strong>${escapeHtml(wName)}</strong></td>
+            <td><span class="badge ${isAdv ? 'badge-rose' : 'badge-green'}">${isAdv ? 'उचल / उधार' : 'पेमेंट दिले'}</span></td>
+            <td>${escapeHtml(item.reason || '-')}</td>
+            <td><strong>${formatINR(item.amount)}</strong></td>
+            <td><button type="button" class="btn btn-sm btn-rose" onclick="deleteLedger('${item.id}')">🗑️</button></td>
+          </tr>
+        `;
+      }).join('');
+
+      box.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>तारीख</th><th>नाव</th><th>प्रकार</th><th>कारण</th><th>रक्कम</th><th>हटवा</th></tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    // Crop sales & expenses
+    document.getElementById('cropDate').value = todayISO();
+    document.getElementById('expDate').value = todayISO();
+
+    document.getElementById('cropSaleForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.cropSales.push({
+        id: 'c_' + Date.now(),
+        crop: document.getElementById('cropName').value,
+        farmIndex: Number(document.getElementById('cropFarm').value || 0),
+        qty: Number(document.getElementById('cropQty').value || 0),
+        amount: Number(document.getElementById('cropAmount').value || 0),
+        date: document.getElementById('cropDate').value || todayISO(),
+        note: document.getElementById('cropNote').value.trim()
+      });
+      document.getElementById('cropQty').value = '';
+      document.getElementById('cropAmount').value = '';
+      document.getElementById('cropNote').value = '';
+      saveState();
+      showToast('पीक विक्री नोंदवली गेली');
+    });
+
+    function deleteCropSale(id) {
+      state.cropSales = state.cropSales.filter(c => c.id !== id);
+      saveState();
+      showToast('विक्री नोंद हटवली');
+    }
+
+    document.getElementById('expenseForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.expenses.push({
+        id: 'e_' + Date.now(),
+        farmIndex: Number(document.getElementById('expFarm').value || 0),
+        title: document.getElementById('expTitle').value.trim(),
+        amount: Number(document.getElementById('expAmount').value || 0),
+        date: document.getElementById('expDate').value || todayISO()
+      });
+      document.getElementById('expTitle').value = '';
+      document.getElementById('expAmount').value = '';
+      saveState();
+      showToast('खर्च नोंदवला गेला');
+    });
+
+    function deleteExpense(id) {
+      state.expenses = state.expenses.filter(x => x.id !== id);
+      saveState();
+      showToast('खर्च नोंद हटवली');
+    }
+
+    function renderCropsAndExpenses() {
+      const farmOpts = state.farms.map((fn, i) => `<option value="${i}">${escapeHtml(fn)}</option>`).join('');
+      document.getElementById('cropFarm').innerHTML = farmOpts;
+      document.getElementById('expFarm').innerHTML = farmOpts;
+
+      const salesBox = document.getElementById('cropSalesTable');
+      if (state.cropSales.length === 0) {
+        salesBox.innerHTML = `<div class="empty-box">अजून कोणतीही पीक विक्री नोंदवलेली नाही.</div>`;
+      } else {
+        salesBox.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>तारीख</th><th>पीक</th><th>शेत</th><th>प्रमाण</th><th>रक्कम</th><th>टीप</th><th>हटवा</th></tr></thead>
+              <tbody>
+                ${[...state.cropSales].reverse().map(c => `
+                  <tr>
+                    <td>${escapeHtml(c.date)}</td>
+                    <td><span class="badge badge-green">${escapeHtml(c.crop)}</span></td>
+                    <td>${escapeHtml(state.farms[c.farmIndex] || 'शेत १')}</td>
+                    <td>${c.qty}</td>
+                    <td><strong>${formatINR(c.amount)}</strong></td>
+                    <td>${escapeHtml(c.note || '-')}</td>
+                    <td><button type="button" class="btn btn-sm btn-rose" onclick="deleteCropSale('${c.id}')">🗑️</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+
+      const expBox = document.getElementById('expensesTable');
+      if (state.expenses.length === 0) {
+        expBox.innerHTML = `<div class="empty-box">अजून कोणताही इतर खर्च नोंदवलेला नाही.</div>`;
+      } else {
+        expBox.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>तारीख</th><th>शेत</th><th>खर्चाचे नाव</th><th>रक्कम</th><th>हटवा</th></tr></thead>
+              <tbody>
+                ${[...state.expenses].reverse().map(x => `
+                  <tr>
+                    <td>${escapeHtml(x.date)}</td>
+                    <td>${escapeHtml(state.farms[x.farmIndex] || 'शेत १')}</td>
+                    <td>${escapeHtml(x.title)}</td>
+                    <td><strong>${formatINR(x.amount)}</strong></td>
+                    <td><button type="button" class="btn btn-sm btn-rose" onclick="deleteExpense('${x.id}')">🗑️</button></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+    }
+
+    function renderDashboard() {
+      const totalIncome = state.cropSales.reduce((acc, c) => acc + Number(c.amount || 0), 0);
+      const totalExpense = state.expenses.reduce((acc, e) => acc + Number(e.amount || 0), 0);
+
+      let totalWages = 0;
+      Object.keys(state.attendance).forEach(d => {
+        Object.keys(state.attendance[d] || {}).forEach(wid => {
+          totalWages += Number((state.attendance[d][wid] && state.attendance[d][wid].amount) || 0);
+        });
+      });
+
+      const net = totalIncome - totalWages - totalExpense;
+      document.getElementById('dashIncome').textContent = formatINR(totalIncome);
+      document.getElementById('dashWages').textContent = formatINR(totalWages);
+      document.getElementById('dashExpense').textContent = formatINR(totalExpense);
+      document.getElementById('dashNet').textContent = formatINR(net);
+
+      const farmsBox = document.getElementById('dashFarmsList');
+      farmsBox.innerHTML = state.farms.map((fname, idx) => {
+        const fIncome = state.cropSales.filter(c => Number(c.farmIndex) === idx).reduce((a, b) => a + Number(b.amount || 0), 0);
+        const fExp = state.expenses.filter(e => Number(e.farmIndex) === idx).reduce((a, b) => a + Number(b.amount || 0), 0);
+        let fWages = 0;
+        Object.keys(state.attendance).forEach(d => {
+          Object.keys(state.attendance[d] || {}).forEach(wid => {
+            const rec = state.attendance[d][wid];
+            if (rec && Number(rec.farmIndex) === idx) fWages += Number(rec.amount || 0);
+          });
+        });
+
+        return `
+          <div class="stat-card stat-green" style="background:#FFFFFF;">
+            <div style="font-weight:800; font-size:1.05rem; margin-bottom:6px;">🌱 ${escapeHtml(fname)}</div>
+            <div>पीक विक्री: <strong>${formatINR(fIncome)}</strong></div>
+            <div>मजुरी: <strong>${formatINR(fWages)}</strong> • इतर खर्च: <strong>${formatINR(fExp)}</strong></div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSettings() {
+      document.getElementById('farmName0').value = state.farms[0] || 'शेत १';
+      document.getElementById('farmName1').value = state.farms[1] || 'शेत २';
+      document.getElementById('farmName2').value = state.farms[2] || 'शेत ३';
+    }
+
+    document.getElementById('saveFarmsBtn').addEventListener('click', () => {
+      state.farms = [
+        (document.getElementById('farmName0').value || '').trim() || 'शेत १',
+        (document.getElementById('farmName1').value || '').trim() || 'शेत २',
+        (document.getElementById('farmName2').value || '').trim() || 'शेत ३'
+      ];
+      saveState();
+      showToast('तिन्ही शेतांची नावे सेव्ह झाली');
+    });
+
+    // Export / Import JSON backup
+    function exportJsonBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'shetkari-hishob-backup-' + todayISO() + '.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('बॅकअप फाइल डाउनलोड झाली');
+    }
+
+    document.getElementById('exportJsonBtn').addEventListener('click', exportJsonBackup);
+    document.getElementById('exportJsonBtn2').addEventListener('click', exportJsonBackup);
+
+    const fileInput = document.getElementById('importJsonInput');
+    document.getElementById('importJsonTrigger').addEventListener('click', () => fileInput.click());
+    document.getElementById('importJsonTrigger2').addEventListener('click', () => fileInput.click());
+
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(String(reader.result || '{}'));
+          state = {
+            farms: Array.isArray(imported.farms) && imported.farms.length === 3 ? imported.farms : ['शेत १', 'शेत २', 'शेत ३'],
+            workers: Array.isArray(imported.workers) ? imported.workers : [],
+            attendance: imported.attendance && typeof imported.attendance === 'object' ? imported.attendance : {},
+            ledger: Array.isArray(imported.ledger) ? imported.ledger : [],
+            cropSales: Array.isArray(imported.cropSales) ? imported.cropSales : [],
+            expenses: Array.isArray(imported.expenses) ? imported.expenses : []
+          };
+          saveState();
+          showToast('बॅकअप यशस्वीरीत्या लोड झाला');
+        } catch (err) {
+          showToast('बॅकअप फाइल वाचता आली नाही');
+        }
+      };
+      reader.readAsText(file);
+      fileInput.value = '';
+    });
+
+    document.getElementById('resetAllBtn').addEventListener('click', () => {
+      if (!confirm('संपूर्ण डेटा पुसून ॲप पुन्हा कोरे करायचे का?')) return;
+      state = blankState();
+      saveState();
+      showToast('डेटा कोरा केला आहे');
+    });
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str);
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderAttendance();
+      renderWorkers();
+      renderLedger();
+      renderCropsAndExpenses();
+      renderSettings();
+    }
+
+    // Attach Marathi mic buttons
+    attachMarathiMic('micWorkerName', 'workerName', 'name');
+    attachMarathiMic('micLedgerReason', 'ledgerReason', 'text');
+    attachMarathiMic('micExpTitle', 'expTitle', 'text');
+
+    // Register Service Worker for offline + installable PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>
